@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Box,
   Button,
@@ -29,11 +29,11 @@ import {
   Badge,
   Collapse,
   useToast,
-} from '@chakra-ui/react';
-import { 
-  FiPackage, 
-  FiDollarSign, 
-  FiMapPin, 
+} from "@chakra-ui/react";
+import {
+  FiPackage,
+  FiDollarSign,
+  FiMapPin,
   FiDroplet,
   FiTag,
   FiUser,
@@ -41,10 +41,15 @@ import {
   FiEye,
   FiEyeOff,
   FiCheck,
-} from 'react-icons/fi';
-import { useInventory } from '@/hooks/useInventory';
-import { lookupBarcode, type BarcodeProduct } from '@/lib/barcode-api';
-import { ITEM_TYPES, type CreateInventoryInput, type InventoryItem, type UpdateInventoryInput } from '@/types/inventory';
+} from "react-icons/fi";
+import { useInventory } from "@/hooks/useInventory";
+import { lookupBarcode, type BarcodeProduct } from "@/lib/barcode-api";
+import {
+  ITEM_TYPES,
+  type CreateInventoryInput,
+  type InventoryItem,
+  type UpdateInventoryInput,
+} from "@/types/inventory";
 
 interface FormData {
   barcode: string;
@@ -57,13 +62,13 @@ interface FormData {
 }
 
 const initialFormData: FormData = {
-  barcode: '',
-  manufacturer: '',
-  type: '',
-  volume: '',
-  price: '',
-  location: '',
-  description: '',
+  barcode: "",
+  manufacturer: "",
+  type: "",
+  volume: "",
+  price: "",
+  location: "",
+  description: "",
 };
 
 interface FormErrors {
@@ -86,9 +91,9 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
           volume: initialItem.volume,
           price: initialItem.price,
           location: initialItem.location,
-          description: initialItem.description || '',
+          description: initialItem.description || "",
         }
-      : initialFormData
+      : initialFormData,
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [apiData, setApiData] = useState<BarcodeProduct | null>(null);
@@ -97,32 +102,32 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
   const { createItem, updateItem, isLoading } = useInventory();
   const toast = useToast();
 
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const inputBg = useColorModeValue('gray.50', 'gray.700');
-  const apiPanelBg = useColorModeValue('blue.50', 'blue.900');
+  const cardBg = useColorModeValue("white", "gray.800");
+  const inputBg = useColorModeValue("gray.50", "gray.700");
+  const apiPanelBg = useColorModeValue("blue.50", "blue.900");
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
-    
+
     if (!formData.barcode.trim()) {
-      newErrors.barcode = 'Barcode is required';
+      newErrors.barcode = "Barcode is required";
     }
     if (!formData.manufacturer.trim()) {
-      newErrors.manufacturer = 'Manufacturer is required';
+      newErrors.manufacturer = "Manufacturer is required";
     }
     if (!formData.type) {
-      newErrors.type = 'Type is required';
+      newErrors.type = "Type is required";
     }
     if (!formData.volume.trim()) {
-      newErrors.volume = 'Volume is required';
+      newErrors.volume = "Volume is required";
     }
     if (!formData.price.trim()) {
-      newErrors.price = 'Price is required';
+      newErrors.price = "Price is required";
     } else if (isNaN(parseFloat(formData.price))) {
-      newErrors.price = 'Price must be a valid number';
+      newErrors.price = "Price must be a valid number";
     }
     if (!formData.location.trim()) {
-      newErrors.location = 'Location is required';
+      newErrors.location = "Location is required";
     }
 
     setErrors(newErrors);
@@ -130,22 +135,24 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const handleLookupBarcode = async () => {
     if (!formData.barcode.trim()) {
       toast({
-        title: 'Enter a barcode first',
-        status: 'warning',
+        title: "Enter a barcode first",
+        status: "warning",
         duration: 2000,
       });
       return;
@@ -155,21 +162,21 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
     const result = await lookupBarcode(formData.barcode);
     setIsLookingUp(false);
 
-    if (result && result.source !== 'none') {
+    if (result && result.source !== "none") {
       setApiData(result);
       setShowApiPanel(true);
       toast({
-        title: 'Product found!',
+        title: "Product found!",
         description: 'Click "Apply Details" to auto-fill the form',
-        status: 'success',
+        status: "success",
         duration: 3000,
       });
     } else {
       setApiData(null);
       toast({
-        title: 'No product found',
-        description: 'This barcode was not found in external databases',
-        status: 'info',
+        title: "No product found",
+        description: "This barcode was not found in external databases",
+        status: "info",
         duration: 3000,
       });
     }
@@ -186,16 +193,16 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
     }));
 
     toast({
-      title: 'Details applied',
-      description: 'Form fields have been updated with product data',
-      status: 'success',
+      title: "Details applied",
+      description: "Form fields have been updated with product data",
+      status: "success",
       duration: 2000,
     });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -212,7 +219,7 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
       };
 
       const result = await updateItem(formData.barcode, updateInput);
-      
+
       if (result) {
         onSuccess?.(result);
       }
@@ -229,7 +236,7 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
       };
 
       const result = await createItem(input);
-      
+
       if (result) {
         setFormData(initialFormData);
         setErrors({});
@@ -245,7 +252,7 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
       <CardHeader pb={2}>
         <Heading size="md" display="flex" alignItems="center" gap={2}>
           <Icon as={FiPackage} color="brand.500" />
-          {isEditMode ? 'Edit Item' : 'Add New Item'}
+          {isEditMode ? "Edit Item" : "Add New Item"}
         </Heading>
       </CardHeader>
       <CardBody>
@@ -286,22 +293,41 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
               </HStack>
               <FormErrorMessage>{errors.barcode}</FormErrorMessage>
               <Text fontSize="xs" color="gray.500" mt={1}>
-                {isEditMode ? 'Barcode cannot be changed' : 'Click "Lookup" to fetch product details from online databases'}
+                {isEditMode
+                  ? "Barcode cannot be changed"
+                  : 'Click "Lookup" to fetch product details from online databases'}
               </Text>
             </FormControl>
 
             {/* API Data Panel */}
             <Collapse in={showApiPanel && apiData !== null} animateOpacity>
               {apiData && (
-                <Box bg={apiPanelBg} p={4} borderRadius="xl" borderWidth="1px" borderColor="blue.200">
+                <Box
+                  bg={apiPanelBg}
+                  p={4}
+                  borderRadius="xl"
+                  borderWidth="1px"
+                  borderColor="blue.200"
+                >
                   <Flex justify="space-between" align="start" mb={3}>
                     <HStack>
                       <Icon as={FiEye} color="blue.500" />
-                      <Text fontWeight="600" color="blue.700" _dark={{ color: 'blue.200' }}>
+                      <Text
+                        fontWeight="600"
+                        color="blue.700"
+                        _dark={{ color: "blue.200" }}
+                      >
                         Product Found
                       </Text>
-                      <Badge colorScheme={apiData.source === 'upcitemdb' ? 'blue' : 'green'} size="sm">
-                        {apiData.source === 'upcitemdb' ? 'UPCitemdb' : 'Open Food Facts'}
+                      <Badge
+                        colorScheme={
+                          apiData.source === "upcitemdb" ? "blue" : "green"
+                        }
+                        size="sm"
+                      >
+                        {apiData.source === "upcitemdb"
+                          ? "UPCitemdb"
+                          : "Open Food Facts"}
                       </Badge>
                     </HStack>
                     <IconButton
@@ -312,7 +338,7 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
                       onClick={() => setShowApiPanel(false)}
                     />
                   </Flex>
-                  
+
                   <HStack spacing={4} align="start">
                     {/* Product Image */}
                     {apiData.imageUrl && (
@@ -326,22 +352,34 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
                         p={2}
                       />
                     )}
-                    
+
                     {/* Product Details */}
                     <VStack align="start" spacing={1} flex={1}>
                       <Text fontWeight="600">{apiData.name}</Text>
                       {apiData.brand && (
-                        <Text fontSize="sm" color="gray.600" _dark={{ color: 'gray.300' }}>
+                        <Text
+                          fontSize="sm"
+                          color="gray.600"
+                          _dark={{ color: "gray.300" }}
+                        >
                           Brand: {apiData.brand}
                         </Text>
                       )}
                       {apiData.volume && (
-                        <Text fontSize="sm" color="gray.600" _dark={{ color: 'gray.300' }}>
+                        <Text
+                          fontSize="sm"
+                          color="gray.600"
+                          _dark={{ color: "gray.300" }}
+                        >
                           Volume: {apiData.volume}
                         </Text>
                       )}
                       {apiData.category && (
-                        <Text fontSize="sm" color="gray.600" _dark={{ color: 'gray.300' }}>
+                        <Text
+                          fontSize="sm"
+                          color="gray.600"
+                          _dark={{ color: "gray.300" }}
+                        >
                           Category: {apiData.category}
                         </Text>
                       )}
@@ -489,7 +527,7 @@ export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
               mt={2}
               colorScheme={isEditMode ? "blue" : "green"}
             >
-              {isEditMode ? 'Save Changes' : 'Add to Inventory'}
+              {isEditMode ? "Save Changes" : "Add to Inventory"}
             </Button>
           </VStack>
         </form>

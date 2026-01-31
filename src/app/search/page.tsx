@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Box,
   Button,
@@ -40,13 +40,22 @@ import {
   Spinner,
   Divider,
   SimpleGrid,
-} from '@chakra-ui/react';
-import { FiSearch, FiX, FiTrash2, FiPackage, FiAlertCircle, FiEye, FiExternalLink, FiEdit2 } from 'react-icons/fi';
-import Sidebar from '../components/Sidebar';
-import ItemForm from '../components/ItemForm';
-import { useInventory } from '@/hooks/useInventory';
-import { lookupBarcode, type BarcodeProduct } from '@/lib/barcode-api';
-import type { InventoryItem } from '@/types/inventory';
+} from "@chakra-ui/react";
+import {
+  FiSearch,
+  FiX,
+  FiTrash2,
+  FiPackage,
+  FiAlertCircle,
+  FiEye,
+  FiExternalLink,
+  FiEdit2,
+} from "react-icons/fi";
+import Sidebar from "../components/Sidebar";
+import ItemForm from "../components/ItemForm";
+import { useInventory } from "@/hooks/useInventory";
+import { lookupBarcode, type BarcodeProduct } from "@/lib/barcode-api";
+import type { InventoryItem } from "@/types/inventory";
 
 interface SearchResult extends InventoryItem {
   apiData?: BarcodeProduct | null;
@@ -55,57 +64,63 @@ interface SearchResult extends InventoryItem {
 
 function getBadgeColor(type: string) {
   switch (type.toLowerCase()) {
-    case 'wine':
-      return 'purple';
-    case 'liquor':
-      return 'orange';
+    case "wine":
+      return "purple";
+    case "liquor":
+      return "orange";
     default:
-      return 'gray';
+      return "gray";
   }
 }
 
 export default function SearchPage() {
-  const [barcode, setBarcode] = useState('');
+  const [barcode, setBarcode] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<BarcodeProduct | null>(null);
-  const [selectedBarcode, setSelectedBarcode] = useState<string>('');
+  const [selectedProduct, setSelectedProduct] = useState<BarcodeProduct | null>(
+    null,
+  );
+  const [selectedBarcode, setSelectedBarcode] = useState<string>("");
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const { searchByBarcode, deleteItem, isLoading } = useInventory();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { isOpen: isEditOpen, onOpen: onEditOpen, onClose: onEditClose } = useDisclosure();
+  const {
+    isOpen: isEditOpen,
+    onOpen: onEditOpen,
+    onClose: onEditClose,
+  } = useDisclosure();
 
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const inputBg = useColorModeValue('gray.50', 'gray.700');
-  const emptyStateColor = useColorModeValue('gray.400', 'gray.500');
-  const modalBg = useColorModeValue('white', 'gray.800');
+  const cardBg = useColorModeValue("white", "gray.800");
+  const inputBg = useColorModeValue("gray.50", "gray.700");
+  const emptyStateColor = useColorModeValue("gray.400", "gray.500");
+  const modalBg = useColorModeValue("white", "gray.800");
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!barcode.trim()) return;
 
     const searchBarcode = barcode.trim();
-    
+
     // Check if already in results
     const exists = searchResults.some((item) => item.barcode === searchBarcode);
     if (exists) {
-      setBarcode('');
+      setBarcode("");
       return;
     }
 
     // Add a loading placeholder
     const loadingResult: SearchResult = {
       barcode: searchBarcode,
-      manufacturer: 'Loading...',
-      type: '-',
-      volume: '-',
-      price: '-',
-      location: '-',
+      manufacturer: "Loading...",
+      type: "-",
+      volume: "-",
+      price: "-",
+      location: "-",
       description: null,
       isLookingUp: true,
     };
     setSearchResults((prev) => [loadingResult, ...prev]);
-    setBarcode('');
+    setBarcode("");
 
     // Search local database and API in parallel
     const [localResult, apiResult] = await Promise.all([
@@ -129,12 +144,13 @@ export default function SearchPage() {
           // Not in local database, show API data or not found
           return {
             barcode: searchBarcode,
-            manufacturer: apiResult?.brand || apiResult?.manufacturer || 'Not Found',
-            type: '-',
-            volume: apiResult?.volume || '-',
-            price: '-',
-            location: '-',
-            description: apiResult?.name || 'No item found with this barcode',
+            manufacturer:
+              apiResult?.brand || apiResult?.manufacturer || "Not Found",
+            type: "-",
+            volume: apiResult?.volume || "-",
+            price: "-",
+            location: "-",
+            description: apiResult?.name || "No item found with this barcode",
             apiData: apiResult,
             isLookingUp: false,
           };
@@ -152,7 +168,9 @@ export default function SearchPage() {
   };
 
   const handleRemoveResult = (barcodeToRemove: string) => {
-    setSearchResults((prev) => prev.filter((item) => item.barcode !== barcodeToRemove));
+    setSearchResults((prev) =>
+      prev.filter((item) => item.barcode !== barcodeToRemove),
+    );
   };
 
   const handleClearAll = () => {
@@ -177,8 +195,8 @@ export default function SearchPage() {
       prev.map((item) =>
         item.barcode === updatedItem.barcode
           ? { ...updatedItem, apiData: item.apiData, isLookingUp: false }
-          : item
-      )
+          : item,
+      ),
     );
     onEditClose();
     setEditingItem(null);
@@ -187,7 +205,7 @@ export default function SearchPage() {
   return (
     <Box minH="100vh">
       <Sidebar />
-      <Box ml={{ base: 0, md: '260px' }} p={{ base: 4, md: 8 }}>
+      <Box ml={{ base: 0, md: "260px" }} p={{ base: 4, md: 8 }}>
         <VStack spacing={6} align="stretch">
           {/* Search Card */}
           <Card bg={cardBg} shadow="sm" borderRadius="xl">
@@ -197,7 +215,8 @@ export default function SearchPage() {
                 Barcode Search
               </Heading>
               <Text fontSize="sm" color="gray.500" mt={1}>
-                Scan or enter a barcode to look up items. Product details are fetched automatically.
+                Scan or enter a barcode to look up items. Product details are
+                fetched automatically.
               </Text>
             </CardHeader>
             <CardBody>
@@ -221,17 +240,12 @@ export default function SearchPage() {
                           icon={<FiX />}
                           size="sm"
                           variant="ghost"
-                          onClick={() => setBarcode('')}
+                          onClick={() => setBarcode("")}
                         />
                       </InputRightElement>
                     )}
                   </InputGroup>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    isLoading={isLoading}
-                    px={8}
-                  >
+                  <Button type="submit" size="lg" isLoading={isLoading} px={8}>
                     Search
                   </Button>
                 </Flex>
@@ -307,16 +321,14 @@ export default function SearchPage() {
                     </Thead>
                     <Tbody>
                       {searchResults.map((item) => {
-                        const isNotFound = item.manufacturer === 'Not Found';
+                        const isNotFound = item.manufacturer === "Not Found";
                         const isLoading = item.isLookingUp;
-                        const hasApiData = item.apiData && item.apiData.source !== 'none';
+                        const hasApiData =
+                          item.apiData && item.apiData.source !== "none";
                         const hasImage = item.apiData?.imageUrl;
-                        
+
                         return (
-                          <Tr 
-                            key={item.barcode}
-                            opacity={isNotFound ? 0.6 : 1}
-                          >
+                          <Tr key={item.barcode} opacity={isNotFound ? 0.6 : 1}>
                             <Td>
                               <HStack spacing={3}>
                                 {/* Thumbnail */}
@@ -344,7 +356,10 @@ export default function SearchPage() {
                                 ) : (
                                   <Flex
                                     boxSize="40px"
-                                    bg={useColorModeValue('gray.100', 'gray.700')}
+                                    bg={useColorModeValue(
+                                      "gray.100",
+                                      "gray.700",
+                                    )}
                                     borderRadius="md"
                                     align="center"
                                     justify="center"
@@ -365,9 +380,13 @@ export default function SearchPage() {
                                       </HStack>
                                     ) : isNotFound ? (
                                       <HStack spacing={1}>
-                                        <Icon as={FiAlertCircle} color="orange.500" />
+                                        <Icon
+                                          as={FiAlertCircle}
+                                          color="orange.500"
+                                        />
                                         <Text color="orange.500">
-                                          {item.apiData?.name || 'Not in Database'}
+                                          {item.apiData?.name ||
+                                            "Not in Database"}
                                         </Text>
                                       </HStack>
                                     ) : (
@@ -378,28 +397,40 @@ export default function SearchPage() {
                                     {item.barcode}
                                   </Text>
                                   {hasApiData && (
-                                    <Badge 
-                                      size="xs" 
-                                      colorScheme={item.apiData!.source === 'upcitemdb' ? 'blue' : 'green'}
+                                    <Badge
+                                      size="xs"
+                                      colorScheme={
+                                        item.apiData!.source === "upcitemdb"
+                                          ? "blue"
+                                          : "green"
+                                      }
                                       fontSize="9px"
                                     >
-                                      {item.apiData!.source === 'upcitemdb' ? 'UPCitemdb' : 'OpenFoodFacts'}
+                                      {item.apiData!.source === "upcitemdb"
+                                        ? "UPCitemdb"
+                                        : "OpenFoodFacts"}
                                     </Badge>
                                   )}
                                 </VStack>
                               </HStack>
                             </Td>
                             <Td>
-                              {!isNotFound && !isLoading && item.type !== '-' && (
-                                <Badge colorScheme={getBadgeColor(item.type)}>
-                                  {item.type}
-                                </Badge>
-                              )}
+                              {!isNotFound &&
+                                !isLoading &&
+                                item.type !== "-" && (
+                                  <Badge colorScheme={getBadgeColor(item.type)}>
+                                    {item.type}
+                                  </Badge>
+                                )}
                             </Td>
-                            <Td>{isLoading ? '-' : (item.apiData?.volume || item.volume)}</Td>
-                            <Td>{isLoading ? '-' : item.location}</Td>
+                            <Td>
+                              {isLoading
+                                ? "-"
+                                : item.apiData?.volume || item.volume}
+                            </Td>
+                            <Td>{isLoading ? "-" : item.location}</Td>
                             <Td isNumeric fontWeight="600">
-                              {isLoading || isNotFound ? '-' : `$${item.price}`}
+                              {isLoading || isNotFound ? "-" : `$${item.price}`}
                             </Td>
                             <Td>
                               <HStack spacing={1}>
@@ -435,7 +466,9 @@ export default function SearchPage() {
                                     icon={<FiX />}
                                     size="sm"
                                     variant="ghost"
-                                    onClick={() => handleRemoveResult(item.barcode)}
+                                    onClick={() =>
+                                      handleRemoveResult(item.barcode)
+                                    }
                                     isDisabled={isLoading}
                                   />
                                 </Tooltip>
@@ -481,7 +514,12 @@ export default function SearchPage() {
               <VStack spacing={4} align="stretch">
                 {/* Product Image */}
                 {selectedProduct.imageUrl && (
-                  <Flex justify="center" bg={useColorModeValue('gray.50', 'gray.700')} p={4} borderRadius="xl">
+                  <Flex
+                    justify="center"
+                    bg={useColorModeValue("gray.50", "gray.700")}
+                    p={4}
+                    borderRadius="xl"
+                  >
                     <Image
                       src={selectedProduct.imageUrl}
                       alt={selectedProduct.name}
@@ -495,11 +533,16 @@ export default function SearchPage() {
                 {/* Product Info */}
                 <VStack align="stretch" spacing={3}>
                   <Box>
-                    <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                    <Text
+                      fontSize="xs"
+                      color="gray.500"
+                      fontWeight="600"
+                      textTransform="uppercase"
+                    >
                       Product Name
                     </Text>
                     <Text fontSize="lg" fontWeight="600">
-                      {selectedProduct.name || 'Unknown'}
+                      {selectedProduct.name || "Unknown"}
                     </Text>
                   </Box>
 
@@ -507,31 +550,57 @@ export default function SearchPage() {
 
                   <SimpleGrid columns={2} spacing={4}>
                     <Box>
-                      <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                      <Text
+                        fontSize="xs"
+                        color="gray.500"
+                        fontWeight="600"
+                        textTransform="uppercase"
+                      >
                         Brand
                       </Text>
-                      <Text>{selectedProduct.brand || '-'}</Text>
+                      <Text>{selectedProduct.brand || "-"}</Text>
                     </Box>
                     <Box>
-                      <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                      <Text
+                        fontSize="xs"
+                        color="gray.500"
+                        fontWeight="600"
+                        textTransform="uppercase"
+                      >
                         Volume
                       </Text>
-                      <Text>{selectedProduct.volume || '-'}</Text>
+                      <Text>{selectedProduct.volume || "-"}</Text>
                     </Box>
                     <Box>
-                      <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                      <Text
+                        fontSize="xs"
+                        color="gray.500"
+                        fontWeight="600"
+                        textTransform="uppercase"
+                      >
                         Category
                       </Text>
-                      <Text>{selectedProduct.category || '-'}</Text>
+                      <Text>{selectedProduct.category || "-"}</Text>
                     </Box>
                     <Box>
-                      <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                      <Text
+                        fontSize="xs"
+                        color="gray.500"
+                        fontWeight="600"
+                        textTransform="uppercase"
+                      >
                         Data Source
                       </Text>
-                      <Badge 
-                        colorScheme={selectedProduct.source === 'upcitemdb' ? 'blue' : 'green'}
+                      <Badge
+                        colorScheme={
+                          selectedProduct.source === "upcitemdb"
+                            ? "blue"
+                            : "green"
+                        }
                       >
-                        {selectedProduct.source === 'upcitemdb' ? 'UPCitemdb' : 'Open Food Facts'}
+                        {selectedProduct.source === "upcitemdb"
+                          ? "UPCitemdb"
+                          : "Open Food Facts"}
                       </Badge>
                     </Box>
                   </SimpleGrid>
@@ -540,7 +609,12 @@ export default function SearchPage() {
                     <>
                       <Divider />
                       <Box>
-                        <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                        <Text
+                          fontSize="xs"
+                          color="gray.500"
+                          fontWeight="600"
+                          textTransform="uppercase"
+                        >
                           Description
                         </Text>
                         <Text fontSize="sm">{selectedProduct.description}</Text>
@@ -552,7 +626,12 @@ export default function SearchPage() {
                     <>
                       <Divider />
                       <Box>
-                        <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                        <Text
+                          fontSize="xs"
+                          color="gray.500"
+                          fontWeight="600"
+                          textTransform="uppercase"
+                        >
                           Ingredients
                         </Text>
                         <Text fontSize="sm">{selectedProduct.ingredients}</Text>
@@ -563,7 +642,12 @@ export default function SearchPage() {
                   <Divider />
 
                   <Box>
-                    <Text fontSize="xs" color="gray.500" fontWeight="600" textTransform="uppercase">
+                    <Text
+                      fontSize="xs"
+                      color="gray.500"
+                      fontWeight="600"
+                      textTransform="uppercase"
+                    >
                       Barcode
                     </Text>
                     <Text fontFamily="mono">{selectedBarcode}</Text>
