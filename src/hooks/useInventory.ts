@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useToast } from '@chakra-ui/react';
-import type { InventoryItem, CreateInventoryInput, ApiResponse } from '@/types/inventory';
+import type { InventoryItem, CreateInventoryInput, UpdateInventoryInput, ApiResponse } from '@/types/inventory';
 
 export function useInventory() {
   const [isLoading, setIsLoading] = useState(false);
@@ -94,6 +94,50 @@ export function useInventory() {
     }
   }, [toast]);
 
+  const updateItem = useCallback(async (barcode: string, input: UpdateInventoryInput): Promise<InventoryItem | null> => {
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/items/${encodeURIComponent(barcode)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      const data: ApiResponse<InventoryItem> = await response.json();
+
+      if (!response.ok) {
+        toast({
+          title: 'Error',
+          description: data.error || 'Failed to update item',
+          status: 'error',
+          duration: 4000,
+          isClosable: true,
+        });
+        return null;
+      }
+
+      toast({
+        title: 'Success',
+        description: 'Item updated successfully',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+      });
+
+      return data.data ?? null;
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to update item',
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+      });
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
   const deleteItem = useCallback(async (barcode: string): Promise<boolean> => {
     setIsLoading(true);
     try {
@@ -140,6 +184,7 @@ export function useInventory() {
     isLoading,
     searchByBarcode,
     createItem,
+    updateItem,
     deleteItem,
   };
 }

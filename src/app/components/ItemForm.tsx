@@ -44,7 +44,7 @@ import {
 } from 'react-icons/fi';
 import { useInventory } from '@/hooks/useInventory';
 import { lookupBarcode, type BarcodeProduct } from '@/lib/barcode-api';
-import { ITEM_TYPES, type CreateInventoryInput } from '@/types/inventory';
+import { ITEM_TYPES, type CreateInventoryInput, type InventoryItem, type UpdateInventoryInput } from '@/types/inventory';
 
 interface FormData {
   barcode: string;
@@ -70,13 +70,31 @@ interface FormErrors {
   [key: string]: string;
 }
 
-export default function ItemForm() {
-  const [formData, setFormData] = useState<FormData>(initialFormData);
+interface ItemFormProps {
+  initialItem?: InventoryItem;
+  onSuccess?: (item: InventoryItem) => void;
+}
+
+export default function ItemForm({ initialItem, onSuccess }: ItemFormProps) {
+  const isEditMode = !!initialItem;
+  const [formData, setFormData] = useState<FormData>(
+    initialItem
+      ? {
+          barcode: initialItem.barcode,
+          manufacturer: initialItem.manufacturer,
+          type: initialItem.type,
+          volume: initialItem.volume,
+          price: initialItem.price,
+          location: initialItem.location,
+          description: initialItem.description || '',
+        }
+      : initialFormData
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [apiData, setApiData] = useState<BarcodeProduct | null>(null);
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [showApiPanel, setShowApiPanel] = useState(false);
-  const { createItem, isLoading } = useInventory();
+  const { createItem, updateItem, isLoading } = useInventory();
   const toast = useToast();
 
   const cardBg = useColorModeValue('white', 'gray.800');
@@ -182,23 +200,43 @@ export default function ItemForm() {
       return;
     }
 
-    const input: CreateInventoryInput = {
-      barcode: formData.barcode.trim(),
-      manufacturer: formData.manufacturer.trim(),
-      type: formData.type,
-      volume: formData.volume.trim(),
-      price: formData.price.trim(),
-      location: formData.location.trim(),
-      description: formData.description.trim() || undefined,
-    };
+    if (isEditMode) {
+      // Update mode
+      const updateInput: UpdateInventoryInput = {
+        manufacturer: formData.manufacturer.trim(),
+        type: formData.type,
+        volume: formData.volume.trim(),
+        price: formData.price.trim(),
+        location: formData.location.trim(),
+        description: formData.description.trim() || undefined,
+      };
 
-    const result = await createItem(input);
-    
-    if (result) {
-      setFormData(initialFormData);
-      setErrors({});
-      setApiData(null);
-      setShowApiPanel(false);
+      const result = await updateItem(formData.barcode, updateInput);
+      
+      if (result) {
+        onSuccess?.(result);
+      }
+    } else {
+      // Create mode
+      const input: CreateInventoryInput = {
+        barcode: formData.barcode.trim(),
+        manufacturer: formData.manufacturer.trim(),
+        type: formData.type,
+        volume: formData.volume.trim(),
+        price: formData.price.trim(),
+        location: formData.location.trim(),
+        description: formData.description.trim() || undefined,
+      };
+
+      const result = await createItem(input);
+      
+      if (result) {
+        setFormData(initialFormData);
+        setErrors({});
+        setApiData(null);
+        setShowApiPanel(false);
+        onSuccess?.(result);
+      }
     }
   };
 
@@ -207,7 +245,7 @@ export default function ItemForm() {
       <CardHeader pb={2}>
         <Heading size="md" display="flex" alignItems="center" gap={2}>
           <Icon as={FiPackage} color="brand.500" />
-          Add New Item
+          {isEditMode ? 'Edit Item' : 'Add New Item'}
         </Heading>
       </CardHeader>
       <CardBody>
@@ -229,23 +267,26 @@ export default function ItemForm() {
                     onChange={handleChange}
                     placeholder="Scan or enter barcode"
                     bg={inputBg}
-                    autoFocus
+                    isDisabled={isEditMode}
+                    autoFocus={!isEditMode}
                   />
                 </InputGroup>
-                <Button
-                  leftIcon={<FiSearch />}
-                  onClick={handleLookupBarcode}
-                  isLoading={isLookingUp}
-                  loadingText="Looking up..."
-                  variant="outline"
-                  colorScheme="brand"
-                >
-                  Lookup
-                </Button>
+                {!isEditMode && (
+                  <Button
+                    leftIcon={<FiSearch />}
+                    onClick={handleLookupBarcode}
+                    isLoading={isLookingUp}
+                    loadingText="Looking up..."
+                    variant="outline"
+                    colorScheme="brand"
+                  >
+                    Lookup
+                  </Button>
+                )}
               </HStack>
               <FormErrorMessage>{errors.barcode}</FormErrorMessage>
               <Text fontSize="xs" color="gray.500" mt={1}>
-                Click "Lookup" to fetch product details from online databases
+                {isEditMode ? 'Barcode cannot be changed' : 'Click "Lookup" to fetch product details from online databases'}
               </Text>
             </FormControl>
 
@@ -444,10 +485,11 @@ export default function ItemForm() {
               type="submit"
               size="lg"
               isLoading={isLoading}
-              loadingText="Adding Item..."
+              loadingText={isEditMode ? "Saving..." : "Adding Item..."}
               mt={2}
+              colorScheme={isEditMode ? "blue" : "green"}
             >
-              Add to Inventory
+              {isEditMode ? 'Save Changes' : 'Add to Inventory'}
             </Button>
           </VStack>
         </form>

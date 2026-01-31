@@ -41,8 +41,9 @@ import {
   Divider,
   SimpleGrid,
 } from '@chakra-ui/react';
-import { FiSearch, FiX, FiTrash2, FiPackage, FiAlertCircle, FiEye, FiExternalLink } from 'react-icons/fi';
+import { FiSearch, FiX, FiTrash2, FiPackage, FiAlertCircle, FiEye, FiExternalLink, FiEdit2 } from 'react-icons/fi';
 import Sidebar from '../components/Sidebar';
+import ItemForm from '../components/ItemForm';
 import { useInventory } from '@/hooks/useInventory';
 import { lookupBarcode, type BarcodeProduct } from '@/lib/barcode-api';
 import type { InventoryItem } from '@/types/inventory';
@@ -68,8 +69,10 @@ export default function SearchPage() {
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<BarcodeProduct | null>(null);
   const [selectedBarcode, setSelectedBarcode] = useState<string>('');
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const { searchByBarcode, deleteItem, isLoading } = useInventory();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { isOpen: isEditOpen, onOpen: onEditOpen, onClose: onEditClose } = useDisclosure();
 
   const cardBg = useColorModeValue('white', 'gray.800');
   const inputBg = useColorModeValue('gray.50', 'gray.700');
@@ -161,6 +164,24 @@ export default function SearchPage() {
     if (success) {
       handleRemoveResult(barcodeToDelete);
     }
+  };
+
+  const handleEditItem = (item: SearchResult) => {
+    setEditingItem(item);
+    onEditOpen();
+  };
+
+  const handleEditSuccess = (updatedItem: InventoryItem) => {
+    // Update the search results with the updated item
+    setSearchResults((prev) =>
+      prev.map((item) =>
+        item.barcode === updatedItem.barcode
+          ? { ...updatedItem, apiData: item.apiData, isLookingUp: false }
+          : item
+      )
+    );
+    onEditClose();
+    setEditingItem(null);
   };
 
   return (
@@ -395,6 +416,19 @@ export default function SearchPage() {
                                     />
                                   </Tooltip>
                                 )}
+                                {/* Edit Button - Only for items in database */}
+                                {!isNotFound && !isLoading && (
+                                  <Tooltip label="Edit item">
+                                    <IconButton
+                                      aria-label="Edit item"
+                                      icon={<FiEdit2 />}
+                                      size="sm"
+                                      variant="ghost"
+                                      colorScheme="blue"
+                                      onClick={() => handleEditItem(item)}
+                                    />
+                                  </Tooltip>
+                                )}
                                 <Tooltip label="Remove from results">
                                   <IconButton
                                     aria-label="Remove from results"
@@ -536,6 +570,28 @@ export default function SearchPage() {
                   </Box>
                 </VStack>
               </VStack>
+            )}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
+
+      {/* Edit Item Modal */}
+      <Modal isOpen={isEditOpen} onClose={onEditClose} size="2xl">
+        <ModalOverlay />
+        <ModalContent bg={modalBg} borderRadius="xl">
+          <ModalHeader>
+            <HStack>
+              <Icon as={FiEdit2} color="blue.500" />
+              <Text>Edit Item</Text>
+            </HStack>
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            {editingItem && (
+              <ItemForm
+                initialItem={editingItem}
+                onSuccess={handleEditSuccess}
+              />
             )}
           </ModalBody>
         </ModalContent>
